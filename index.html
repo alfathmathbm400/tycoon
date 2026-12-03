@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arithmetic Tycoon: Ekspedisi Kereta Lintas Kota</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-panel: #1e293b;
+            --bg-card: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-gold: #f59e0b;
+            --accent-emerald: #10b981;
+            --accent-sapphire: #3b82f6;
+            --accent-ruby: #ef4444;
+            --accent-purple: #8b5cf6;
+            --border-color: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ================= LOBBY SCREEN ================= */
+        #lobby-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .lobby-container {
+            background: var(--bg-panel);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .lobby-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .lobby-header h1 {
+            font-size: 2.2rem;
+            color: var(--accent-gold);
+            letter-spacing: 1px;
+            margin-bottom: 0.4rem;
+        }
+
+        .lobby-header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .lobby-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: var(--bg-dark);
+            padding: 1rem;
+            border-radius: 12px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .control-group label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .control-group select, .control-group input {
+            background: var(--bg-panel);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.6rem;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .teams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 0.8rem;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .team-setup-card {
+            background: var(--bg-card);
+            padding: 0.8rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-left: 5px solid #fff;
+        }
+
+        .team-setup-card input[type="text"] {
+            flex: 1;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 0.45rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .team-icon-select {
+            background: var(--bg-dark);
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 0.4rem;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 1.1rem;
+            padding: 0.9rem 2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        /* ================= TOP HUD BAR ================= */
+        header {
+            background: var(--bg-panel);
+            border-bottom: 2px solid var(--border-color);
+            padding: 0.6rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .brand h2 {
+            font-size: 1.2rem;
+            color: var(--accent-gold);
+        }
+
+        .quarter-badge {
+            background: var(--accent-purple);
+            color: white;
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .timer-box {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: var(--bg-dark);
+            padding: 0.4rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        #timer-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent-emerald);
+            letter-spacing: 1px;
+        }
+
+        .btn-sm {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.7rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: background 0.15s;
+        }
+
+        .btn-sm:hover {
+            background: var(--border-color);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--accent-ruby);
+            color: #fca5a5;
+        }
+
+        .btn-danger:hover {
+            background: var(--accent-ruby);
+            color: white;
+        }
+
+        /* ================= MAIN WORKSPACE ================= */
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 370px;
+            overflow: hidden;
+        }
+
+        /* MAP AREA */
+        .map-section {
+            position: relative;
+            background: radial-gradient(circle at center, #162238 0%, #0b1120 100%);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .route-legend {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(6px);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.7rem;
+            font-size: 0.8rem;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .legend-title {
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 2px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 3px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .station-tooltip {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid var(--accent-gold);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            font-size: 0.85rem;
+            z-index: 10;
+            max-width: 340px;
+            pointer-events: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        #railway-svg {
+            width: 100%;
+            height: 100%;
+            user-select: none;
+        }
+
+        .station-node {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .station-node:hover circle.node-bg {
+            stroke-width: 4px;
+            filter: brightness(1.2);
+        }
+
+        /* SIDEBAR PANEL */
+        .sidebar {
+            background: var(--bg-panel);
+            border-left: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ACTIVE TURN BOX */
+        .turn-panel {
+            padding: 1rem;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .active-team-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.7rem 0.9rem;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border-left: 6px solid var(--accent-gold);
+            margin-bottom: 0.8rem;
+        }
+
+        .active-team-info h3 {
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .active-team-info span {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .dice-area {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .dice-box {
+            width: 54px;
+            height: 54px;
+            background: white;
+            color: #0f172a;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            flex-shrink: 0;
+        }
+
+        .dice-rolling {
+            animation: shake 0.35s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(0deg) scale(1.05); }
+            25% { transform: rotate(12deg) scale(1.1); }
+            50% { transform: rotate(0deg) scale(1.05); }
+            75% { transform: rotate(-12deg) scale(1.1); }
+            100% { transform: rotate(0deg) scale(1.05); }
+        }
+
+        #btn-roll {
+            flex: 1;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        #btn-roll:disabled {
+            background: var(--bg-card);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* LEADERBOARD */
+        .leaderboard-section {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.8rem 1rem;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .team-row {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.55rem 0.75rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+        }
+
+        .team-row.current-turn {
+            border-color: var(--accent-gold);
+            background: rgba(245, 158, 11, 0.12);
+        }
+
+        .team-row-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .team-rank {
+            font-weight: 800;
+            color: var(--text-muted);
+            width: 18px;
+        }
+
+        .team-row-right {
+            text-align: right;
+        }
+
+        .coin-val {
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        .asset-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ACTIVITY LOG */
+        .log-section {
+            height: 165px;
+            background: #0b1120;
+            border-top: 2px solid var(--border-color);
+            padding: 0.7rem 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #activity-log {
+            flex: 1;
+            overflow-y: auto;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .log-entry {
+            padding-bottom: 0.3rem;
+            border-bottom: 1px dashed rgba(71, 85, 105, 0.4);
+            line-height: 1.35;
+        }
+
+        /* ================= MODALS ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-panel);
+            border: 2px solid var(--accent-gold);
+            border-radius: 16px;
+            max-width: 580px;
+            width: 100%;
+            padding: 1.6rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-tag {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-gold);
+            margin-bottom: 0.6rem;
+        }
+
+        .modal-card h2 {
+            font-size: 1.35rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .station-info-box {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.9rem;
+            margin: 0.8rem 0;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .formula-pill {
+            display: inline-block;
+            background: #1e293b;
+            border: 1px solid var(--accent-sapphire);
+            color: #93c5fd;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            margin-top: 0.4rem;
+        }
+
+        .question-box {
+            background: rgba(59, 130, 246, 0.12);
+            border-left: 4px solid var(--accent-sapphire);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-size: 1rem;
+            line-height: 1.55;
+        }
+
+        .answer-input-group {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 0.8rem;
+        }
+
+        .answer-input-group input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-dark);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .answer-input-group input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .btn-submit {
+            background: var(--accent-sapphire);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.4rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .btn-skip {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .feedback-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            display: none;
+            line-height: 1.55;
+            font-size: 0.92rem;
+        }
+
+        .feedback-box.correct {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--accent-emerald);
+            color: #a7f3d0;
+        }
+
+        .feedback-box.wrong {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--accent-ruby);
+            color: #fecaca;
+        }
+
+        .step-by-step {
+            margin-top: 0.6rem;
+            padding-top: 0.6rem;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            color: #f8fafc;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* PODIUM END SCREEN */
+        .podium-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            margin: 1.2rem 0;
+            align-items: end;
+        }
+
+        .podium-card {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 1rem 0.6rem;
+            text-align: center;
+            border: 2px solid var(--border-color);
+        }
+
+        .podium-1 { border-color: #fbbf24; background: rgba(251, 191, 36, 0.12); order: 2; padding-bottom: 1.6rem; }
+        .podium-2 { border-color: #94a3b8; order: 1; }
+        .podium-3 { border-color: #b45309; order: 3; }
+
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: 1fr;
+                grid-template-rows: 55% 45%;
+            }
+            .sidebar {
+                border-left: none;
+                border-top: 2px solid var(--border-color);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== LOBBY SCREEN ==================== -->
+    <div id="lobby-screen">
+        <div class="lobby-container">
+            <div class="lobby-header">
+                <h1>🚂 ARITHMETIC TYCOON</h1>
+                <p>Ekspedisi Kereta Lintas Kota — Permainan Strategi Barisan & Deret Aritmetika (Fase E)</p>
+            </div>
+
+            <div class="lobby-controls">
+                <div class="control-group">
+                    <label for="team-count">Jumlah Tim / Pemain (5–10 Tim)</label>
+                    <select id="team-count" onchange="renderTeamSetup()">
+                        <option value="5">5 Tim</option>
+                        <option value="6" selected>6 Tim</option>
+                        <option value="7">7 Tim</option>
+                        <option value="8">8 Tim</option>
+                        <option value="9">9 Tim</option>
+                        <option value="10">10 Tim</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="starting-coins">Modal Awal Tiap Tim (Koin)</label>
+                    <select id="starting-coins">
+                        <option value="1000">1.000 Koin (Ekonomi Ketat)</option>
+                        <option value="1500" selected>1.500 Koin (Standar Turnamen)</option>
+                        <option value="2000">2.000 Koin (Ekspansi Cepat)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="session-duration">Durasi Sesi Permainan</label>
+                    <select id="session-duration">
+                        <option value="7200" selected>120 Menit (4 Kuartal @ 30 Menit)</option>
+                        <option value="5400">90 Menit (4 Kuartal @ 22.5 Menit)</option>
+                        <option value="3600">60 Menit (4 Kuartal @ 15 Menit)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="teams-grid" id="teams-setup-list"></div>
+
+            <button class="btn-primary" onclick="startGame()">🚀 MULAI EKSPEDISI KERETA</button>
+        </div>
+    </div>
+
+    <!-- ==================== TOP HUD ==================== -->
+    <header>
+        <div class="brand">
+            <h2>🚂 ARITHMETIC TYCOON</h2>
+            <span class="quarter-badge" id="quarter-badge">KUARTAL 1 / 4</span>
+        </div>
+
+        <div class="timer-box">
+            <span style="font-size: 0.85rem; color: var(--text-muted);">⏱️ Sisa Waktu:</span>
+            <span id="timer-display">02:00:00</span>
+            <button class="btn-sm" id="btn-timer-toggle" onclick="toggleTimer()">⏸️ Jeda</button>
+            <button class="btn-sm" onclick="resetTimer()">🔄 Reset</button>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <button class="btn-sm" onclick="openFormulaGuide()">📐 Rumus & Aturan</button>
+            <button class="btn-sm" id="btn-mute" onclick="toggleMute()">🔊 Suara: ON</button>
+            <button class="btn-sm btn-danger" onclick="endTournamentManual()">🏆 Akhiri Sesi</button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main>
+        <!-- INTERACTIVE SVG RAILWAY MAP -->
+        <section class="map-section">
+            <div class="route-legend">
+                <div class="legend-title">🗺️ Jalur & Tarif Barisan ($U_n$)</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span> <b>Jalur Emas:</b> a = 100, b = 30</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#10b981"></span> <b>Jalur Zamrud:</b> a = 120, b = 40</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span> <b>Jalur Safir:</b> a = 150, b = 50</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#ef4444"></span> <b>Jalur Rubi:</b> a = 180, b = 60</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#a855f7"></span> <b>Petak Khusus:</b> Pusat / Event / Lelang</div>
+            </div>
+
+            <div class="station-tooltip" id="station-tooltip">
+                <b>💡 Arahkan kursor / klik stasiun</b> pada peta untuk memeriksa suku ke-$n$, nilai $a$, beda $b$, serta pemilik stasiun.
+            </div>
+
+            <svg id="railway-svg" viewBox="0 0 960 660" preserveAspectRatio="xMidYMid meet"></svg>
+        </section>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="sidebar">
+            <div class="turn-panel">
+                <div class="active-team-banner" id="active-team-banner">
+                    <div class="active-team-info">
+                        <h3 id="active-team-name">🚂 Tim 1</h3>
+                        <span id="active-team-pos">Posisi: Stasiun Pusat (Petak #1)</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: 800; color: var(--accent-gold); font-size: 1.05rem;" id="active-team-coins">1.500 Koin</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);" id="active-team-turn-count">Giliran #1</div>
+                    </div>
+                </div>
+
+                <div class="dice-area">
+                    <div class="dice-box" id="dice-display">🎲</div>
+                    <button id="btn-roll" onclick="rollDice()">LEMPAR DADU (1–6)</button>
+                </div>
+            </div>
+
+            <div class="leaderboard-section">
+                <div class="section-title">
+                    <span>📊 Klasemen Kekayaan Bersih</span>
+                    <span>Tunai + Aset</span>
+                </div>
+                <div id="leaderboard-list"></div>
+            </div>
+
+            <div class="log-section">
+                <div class="section-title" style="margin-bottom: 0.35rem;">
+                    <span>📜 Log Aktivitas Ekspedisi</span>
+                </div>
+                <div id="activity-log"></div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ==================== ACTION & MATH CHALLENGE MODAL ==================== -->
+    <div class="modal-overlay" id="action-modal">
+        <div class="modal-card">
+            <span class="modal-tag" id="modal-tag">STASIUN TAK BERTUAN</span>
+            <h2 id="modal-title">Stasiun Mentari (Jalur Emas - Suku ke-3)</h2>
+
+            <div class="station-info-box" id="modal-desc"></div>
+
+            <div id="challenge-container">
+                <div class="question-box" id="question-text"></div>
+                <div class="answer-input-group" id="input-row">
+                    <input type="number" id="user-answer" placeholder="Ketik jawaban angka..." onkeydown="if(event.key==='Enter') submitAnswer()">
+                    <button class="btn-submit" onclick="submitAnswer()">Jawab</button>
+                    <button class="btn-skip" id="btn-skip-action" onclick="skipAction()">Lewati</button>
+                </div>
+            </div>
+
+            <!-- AUCTION SUB-UI -->
+            <div id="auction-container" style="display:none; margin-top: 1rem;">
+                <div class="station-info-box" style="border-color: var(--accent-gold);">
+                    <p style="margin-bottom: 0.6rem;"><b>🔨 Lelang Ekspres Terbuka!</b> Pilih tim pemenang lelang di kelas dan masukkan harga kesepakatan (minimal 150 Koin):</p>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <select id="auction-winner-select" style="flex:1; padding:0.6rem; border-radius:6px; background:var(--bg-panel); color:white; border:1px solid var(--border-color);"></select>
+                        <input type="number" id="auction-bid-input" value="250" min="100" step="50" style="width:120px; padding:0.6rem; border-radius:6px; background:var(--bg-panel); color:white; border:1px solid var(--border-color);">
+                        <button class="btn-submit" onclick="finalizeAuction()">Sah!</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="feedback-box" id="feedback-box"></div>
+
+            <button class="btn-primary" id="btn-next-turn" style="display:none; margin-top: 1rem;" onclick="finishTurn()">LANJUT GILIRAN BERIKUTNYA ➡️</button>
+        </div>
+    </div>
+
+    <!-- ==================== FORMULA & RULES GUIDE MODAL ==================== -->
+    <div class="modal-overlay" id="guide-modal">
+        <div class="modal-card">
+            <span class="modal-tag">PANDUAN MATEMATIKA & BISNIS</span>
+            <h2>📐 Konsep Barisan & Deret Aritmetika</h2>
+            <div class="station-info-box">
+                <p><b>1. Tarif Stasiun ke-$n$ ($U_n$):</b><br>
+                Setiap jalur memiliki tarif awal ($a$) dan selisih kenaikan tetap antar-stasiun ($b$). Harga beli stasiun & tarif sewa mengikuti rumus:</p>
+                <div class="formula-pill">Uₙ = a + (n - 1)b</div>
+                <br><br>
+                <p><b>2. Akumulasi Lintasan / Investasi ($S_n$):</b><br>
+                Total nilai $n$ stasiun pertama pada satu jalur dihitung dengan jumlah deret aritmetika:</p>
+                <div class="formula-pill">Sₙ = (n / 2) × (2a + (n - 1)b)</div>
+                <br><br>
+                <p><b>3. Aturan Permainan:</b></p>
+                <ul style="margin-left: 1.2rem; margin-top: 0.3rem; color: var(--text-muted);">
+                    <li><b>Berhenti di Stasiun Kosong:</b> Jawab soal aritmetika dengan benar untuk membeli hak kepemilikan stasiun.</li>
+                    <li><b>Berhenti di Stasiun Lawan:</b> Hitung tarif $U_n$ yang harus dibayar! Jika jawabanmu benar, kamu mendapat <b>diskon tiket 30%</b> (hemat biaya sewa). Jika salah, bayar penuh 100%.</li>
+                    <li><b>Bonus Monopoli Jalur:</b> Jika satu tim menguasai ≥ 3 stasiun pada jalur warna yang sama, tarif sewanya naik <b>1.5× lipat</b>!</li>
+                </ul>
+            </div>
+            <button class="btn-primary" onclick="closeGuide()">TUTUP PANDUAN</button>
+        </div>
+    </div>
+
+    <!-- ==================== TOURNAMENT END PODIUM MODAL ==================== -->
+    <div class="modal-overlay" id="end-modal">
+        <div class="modal-card" style="max-width: 700px; text-align: center;">
+            <span class="modal-tag">HASIL AKHIR TURNAMEN</span>
+            <h2>🏆 Podium Juara Arithmetic Tycoon</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Rekapitulasi total kekayaan bersih (Saldo Tunai + Nilai Aset Stasiun) & akurasi matematika</p>
+
+            <div class="podium-grid" id="podium-grid"></div>
+
+            <div class="station-info-box" style="text-align: left; max-height: 220px; overflow-y: auto;" id="final-standings-table"></div>
+
+            <button class="btn-primary" onclick="location.reload()">🔄 MAIN SESI BARU</button>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== WEB AUDIO API SYNTHESIZER ==================== */
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            playTone(freq, type, duration, delay = 0, vol = 0.15) {
+                if (this.muted) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(this.ctx.currentTime + delay);
+                osc.stop(this.ctx.currentTime + delay + duration);
+            }
+            whistle() {
+                // Train whistle chord
+                this.playTone(587.33, 'triangle', 0.45, 0, 0.15); // D5
+                this.playTone(739.99, 'triangle', 0.45, 0, 0.12); // F#5
+                this.playTone(587.33, 'triangle', 0.65, 0.5, 0.15);
+                this.playTone(739.99, 'triangle', 0.65, 0.5, 0.12);
+            }
+            dice() {
+                for (let i = 0; i < 6; i++) {
+                    this.playTone(220 + Math.random() * 250, 'square', 0.05, i * 0.06, 0.08);
+                }
+            }
+            step() {
+                this.playTone(320, 'sine', 0.07, 0, 0.1);
+            }
+            coin() {
+                this.playTone(987.77, 'sine', 0.12, 0, 0.15); // B5
+                this.playTone(1318.51, 'sine', 0.35, 0.1, 0.15); // E6
+            }
+            error() {
+                this.playTone(200, 'sawtooth', 0.25, 0, 0.15);
+                this.playTone(150, 'sawtooth', 0.35, 0.2, 0.15);
+            }
+            fanfare() {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, idx) => this.playTone(n, 'triangle', 0.35, idx * 0.14, 0.18));
+            }
+        }
+        const sfx = new SoundFX();
+
+        function toggleMute() {
+            sfx.muted = !sfx.muted;
+            document.getElementById('btn-mute').innerText = sfx.muted ? '🔇 Suara: OFF' : '🔊 Suara: ON';
+        }
+
+        /* ==================== GAME DATA & 28-STATION LOOP MAP ==================== */
+        const ROUTES = {
+            emas:   { name: 'Jalur Emas',   color: '#f59e0b', a: 100, b: 30 },
+            zamrud: { name: 'Jalur Zamrud', color: '#10b981', a: 120, b: 40 },
+            safir:  { name: 'Jalur Safir',  color: '#3b82f6', a: 150, b: 50 },
+            rubi:   { name: 'Jalur Rubi',   color: '#ef4444', a: 180, b: 60 },
+            khusus: { name: 'Petak Khusus', color: '#a855f7', a: 0,   b: 0  }
+        };
+
+        // 28 Stations arranged around an interconnected metropolitan loop + inner cross links
+        const STATIONS = [
+            { id: 0,  name: "Stasiun Pusat Merdeka", type: "hub",     route: "khusus", n: 0, x: 120, y: 90 },
+            { id: 1,  name: "Stasiun Mentari",       type: "station", route: "emas",   n: 1, x: 240, y: 90 },
+            { id: 2,  name: "Stasiun Kencana",       type: "station", route: "emas",   n: 2, x: 360, y: 90 },
+            { id: 3,  name: "Perawatan Rel Utara",   type: "event",   route: "khusus", n: 0, x: 480, y: 90 },
+            { id: 4,  name: "Stasiun Cakrawala",     type: "station", route: "emas",   n: 3, x: 600, y: 90 },
+            { id: 5,  name: "Stasiun Dirgantara",    type: "station", route: "emas",   n: 4, x: 720, y: 90 },
+            { id: 6,  name: "Balai Lelang Ekspres",  type: "auction", route: "khusus", n: 0, x: 840, y: 90 },
+
+            { id: 7,  name: "Stasiun Rimba",         type: "station", route: "zamrud", n: 1, x: 840, y: 185 },
+            { id: 8,  name: "Stasiun Khatulistiwa",  type: "station", route: "zamrud", n: 2, x: 840, y: 280 },
+            { id: 9,  name: "Stasiun Lembah Hijau",  type: "station", route: "zamrud", n: 3, x: 840, y: 375 },
+            { id: 10, name: "Subsidi Logistik",      type: "bonus",   route: "khusus", n: 0, x: 840, y: 470 },
+            { id: 11, name: "Stasiun Zamrud Raya",   type: "station", route: "zamrud", n: 4, x: 840, y: 565 },
+
+            { id: 12, name: "Stasiun Samudra",       type: "station", route: "safir",  n: 1, x: 720, y: 565 },
+            { id: 13, name: "Stasiun Dermaga",       type: "station", route: "safir",  n: 2, x: 600, y: 565 },
+            { id: 14, name: "Perawatan Rel Selatan", type: "event",   route: "khusus", n: 0, x: 480, y: 565 },
+            { id: 15, name: "Stasiun Bahari",        type: "station", route: "safir",  n: 3, x: 360, y: 565 },
+            { id: 16, name: "Stasiun Pelabuhan",     type: "station", route: "safir",  n: 4, x: 240, y: 565 },
+            { id: 17, name: "Balai Lelang Selatan",  type: "auction", route: "khusus", n: 0, x: 120, y: 565 },
+
+            { id: 18, name: "Stasiun Merah Putih",   type: "station", route: "rubi",   n: 1, x: 120, y: 470 },
+            { id: 19, name: "Stasiun Garuda",        type: "station", route: "rubi",   n: 2, x: 120, y: 375 },
+            { id: 20, name: "Stasiun Nusantara",     type: "station", route: "rubi",   n: 3, x: 120, y: 280 },
+            { id: 21, name: "Stasiun Mahkota",       type: "station", route: "rubi",   n: 4, x: 120, y: 185 },
+
+            // Inner Express Diagonal / Central Loop (22 - 27) connected via junctions
+            { id: 22, name: "Stasiun Emas Puncak",   type: "station", route: "emas",   n: 5, x: 320, y: 230 },
+            { id: 23, name: "Stasiun Zamrud Timur",  type: "station", route: "zamrud", n: 5, x: 640, y: 230 },
+            { id: 24, name: "Stasiun Safir Utama",   type: "station", route: "safir",  n: 5, x: 640, y: 425 },
+            { id: 25, name: "Stasiun Rubi Inti",     type: "station", route: "rubi",   n: 5, x: 320, y: 425 }
+        ];
+
+        // Compute base price U_n for each station
+        STATIONS.forEach(st => {
+            st.owner = null;
+            if (st.type === 'station') {
+                const r = ROUTES[st.route];
+                st.price = r.a + (st.n - 1) * r.b;
+            } else {
+                st.price = 0;
+            }
+        });
+
+        const TEAM_COLORS = [
+            '#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7',
+            '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1'
+        ];
+        const TEAM_ICONS = ['🚂', '🚄', '🚅', '🚆', '🚇', '🚈', '🚝', '🚞', '🚋', '🚃'];
+        const DEFAULT_NAMES = [
+            'Tim Argo Bromo', 'Tim Parahyangan', 'Tim Gajayana', 'Tim Taksaka', 'Tim Turangga',
+            'Tim Bima Express', 'Tim Sancaka', 'Tim Lodaya', 'Tim Mataram', 'Tim Sembrani'
+        ];
+
+        /* ==================== STATE VARIABLES ==================== */
+        let teams = [];
+        let currentTeamIdx = 0;
+        let turnNumber = 1;
+        let totalDurationSec = 7200;
+        let remainingSec = 7200;
+        let timerInterval = null;
+        let timerRunning = false;
+        let isRolling = false;
+        let activeChallenge = null;
+
+        /* ==================== LOBBY SETUP ==================== */
+        function renderTeamSetup() {
+            const count = parseInt(document.getElementById('team-count').value);
+            const container = document.getElementById('teams-setup-list');
+            container.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const card = document.createElement('div');
+                card.className = 'team-setup-card';
+                card.style.borderLeftColor = TEAM_COLORS[i];
+
+                let iconOpts = TEAM_ICONS.map((ic, idx) =>
+                    `<option value="${ic}" ${idx === i ? 'selected' : ''}>${ic}</option>`
+                ).join('');
+
+                card.innerHTML = `
+                    <select class="team-icon-select" id="icon-${i}">${iconOpts}</select>
+                    <input type="text" id="name-${i}" value="${DEFAULT_NAMES[i]}" maxlength="22">
+                `;
+                container.appendChild(card);
+            }
+        }
+        renderTeamSetup();
+
+        function startGame() {
+            const count = parseInt(document.getElementById('team-count').value);
+            const startCoins = parseInt(document.getElementById('starting-coins').value);
+            totalDurationSec = parseInt(document.getElementById('session-duration').value);
+            remainingSec = totalDurationSec;
+
+            teams = [];
+            for (let i = 0; i < count; i++) {
+                teams.push({
+                    id: i,
+                    name: document.getElementById(`name-${i}`).value.trim() || DEFAULT_NAMES[i],
+                    icon: document.getElementById(`icon-${i}`).value,
+                    color: TEAM_COLORS[i],
+                    coins: startCoins,
+                    pos: 0,
+                    correctAns: 0,
+                    totalAns: 0
+                });
+            }
+
+            document.getElementById('lobby-screen').style.display = 'none';
+            sfx.whistle();
+            drawMap();
+            updateUI();
+            startTimer();
+            addLog(`🚩 Ekspedisi dimulai dengan ${count} tim! Modal awal ${startCoins.toLocaleString('id-ID')} Koin.`);
+        }
+
+        /* ==================== TIMER & QUARTERS ==================== */
+        function startTimer() {
+            if (timerRunning) return;
+            timerRunning = true;
+            document.getElementById('btn-timer-toggle').innerText = '⏸️ Jeda';
+            timerInterval = setInterval(() => {
+                if (remainingSec > 0) {
+                    remainingSec--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    endTournamentManual();
+                }
+            }, 1000);
+        }
+
+        function toggleTimer() {
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                document.getElementById('btn-timer-toggle').innerText = '▶️ Lanjut';
+            } else {
+                startTimer();
+            }
+        }
+
+        function resetTimer() {
+            if (confirm('Reset timer sesi kembali ke durasi awal?')) {
+                remainingSec = totalDurationSec;
+                updateTimerDisplay();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const h = Math.floor(remainingSec / 3600);
+            const m = Math.floor((remainingSec % 3600) / 60);
+            const s = remainingSec % 60;
+            const fmt = [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+            const el = document.getElementById('timer-display');
+            el.innerText = fmt;
+
+            if (remainingSec < 300) el.style.color = '#ef4444';
+            else if (remainingSec < 900) el.style.color = '#f59e0b';
+            else el.style.color = '#10b981';
+
+            // Quarter indicator (4 quarters)
+            const elapsed = totalDurationSec - remainingSec;
+            const quarterLen = totalDurationSec / 4;
+            const q = Math.min(4, Math.floor(elapsed / quarterLen) + 1);
+            document.getElementById('quarter-badge').innerText = `KUARTAL ${q} / 4`;
+        }
+
+        /* ==================== SVG RAILWAY MAP RENDERING ==================== */
+        function drawMap() {
+            const svg = document.getElementById('railway-svg');
+            svg.innerHTML = '';
+
+            // 1. Draw main outer track loop (0 -> 1 -> ... -> 21 -> 0)
+            for (let i = 0; i <= 21; i++) {
+                const next = (i + 1) % 22;
+                drawTrackSegment(svg, STATIONS[i], STATIONS[next], STATIONS[next].route);
+            }
+
+            // 2. Draw inner express branch loop (2 -> 22 -> 23 -> 8, 20 -> 25 -> 24 -> 13, 22 <-> 25, 23 <-> 24)
+            const innerLinks = [
+                [2, 22, 'emas'], [22, 23, 'emas'], [23, 8, 'zamrud'],
+                [20, 25, 'rubi'], [25, 24, 'safir'], [24, 13, 'safir'],
+                [22, 25, 'khusus'], [23, 24, 'khusus']
+            ];
+            innerLinks.forEach(([aIdx, bIdx, rKey]) => {
+                drawTrackSegment(svg, STATIONS[aIdx], STATIONS[bIdx], rKey, true);
+            });
+
+            // 3. Draw station nodes
+            STATIONS.forEach(st => {
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'station-node');
+                g.setAttribute('transform', `translate(${st.x}, ${st.y})`);
+                g.onmouseenter = () => showStationTooltip(st);
+                g.onclick = () => showStationTooltip(st);
+
+                const routeColor = ROUTES[st.route].color;
+                const ownerObj = st.owner !== null ? teams[st.owner] : null;
+
+                // Outer ring if owned
+                if (ownerObj) {
+                    const ownerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    ownerRing.setAttribute('r', '23');
+                    ownerRing.setAttribute('fill', 'none');
+                    ownerRing.setAttribute('stroke', ownerObj.color);
+                    ownerRing.setAttribute('stroke-width', '4');
+                    ownerRing.setAttribute('stroke-dasharray', '6 3');
+                    g.appendChild(ownerRing);
+                }
+
+                // Main circle
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('class', 'node-bg');
+                circle.setAttribute('r', st.type === 'station' ? '16' : '18');
+                circle.setAttribute('fill', ownerObj ? ownerObj.color : '#1e293b');
+                circle.setAttribute('stroke', routeColor);
+                circle.setAttribute('stroke-width', '3.5');
+                g.appendChild(circle);
+
+                // Label inside circle (U_n or Icon)
+                const innerText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                innerText.setAttribute('text-anchor', 'middle');
+                innerText.setAttribute('dy', '4');
+                innerText.setAttribute('fill', '#ffffff');
+                innerText.setAttribute('font-size', '11');
+                innerText.setAttribute('font-weight', '800');
+                if (st.type === 'station') innerText.textContent = `U${st.n}`;
+                else if (st.type === 'hub') innerText.textContent = 'START';
+                else if (st.type === 'auction') innerText.textContent = '🔨';
+                else if (st.type === 'bonus') innerText.textContent = '💰';
+                else innerText.textContent = '⚠️';
+                g.appendChild(innerText);
+
+                // Station name label below/above
+                const nameLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                nameLabel.setAttribute('text-anchor', 'middle');
+                nameLabel.setAttribute('dy', st.y < 120 ? '-24' : '31');
+                nameLabel.setAttribute('fill', '#e2e8f0');
+                nameLabel.setAttribute('font-size', '10.5');
+                nameLabel.setAttribute('font-weight', '600');
+                nameLabel.textContent = st.name.replace('Stasiun ', '');
+                g.appendChild(nameLabel);
+
+                // Price tag badge
+                if (st.type === 'station') {
+                    const priceLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    priceLabel.setAttribute('text-anchor', 'middle');
+                    priceLabel.setAttribute('dy', st.y < 120 ? '-36' : '43');
+                    priceLabel.setAttribute('fill', ownerObj ? '#fde047' : '#94a3b8');
+                    priceLabel.setAttribute('font-size', '9.5');
+                    priceLabel.setAttribute('font-weight', '700');
+                    priceLabel.textContent = ownerObj ? `${ownerObj.icon} ${st.price}` : `${st.price} Koin`;
+                    g.appendChild(priceLabel);
+                }
+
+                svg.appendChild(g);
+            });
+
+            // 4. Draw team locomotives on current positions
+            const posGroups = {};
+            teams.forEach(t => {
+                if (!posGroups[t.pos]) posGroups[t.pos] = [];
+                posGroups[t.pos].push(t);
+            });
+
+            Object.keys(posGroups).forEach(posKey => {
+                const st = STATIONS[posKey];
+                const group = posGroups[posKey];
+                group.forEach((team, idx) => {
+                    const angle = (idx / group.length) * Math.PI * 2;
+                    const offsetR = group.length > 1 ? 14 : 0;
+                    const tx = st.x + Math.cos(angle) * offsetR;
+                    const ty = st.y + Math.sin(angle) * offsetR - 6;
+
+                    const badge = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    badge.setAttribute('transform', `translate(${tx}, ${ty})`);
+
+                    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    bg.setAttribute('r', '13');
+                    bg.setAttribute('fill', team.color);
+                    bg.setAttribute('stroke', '#ffffff');
+                    bg.setAttribute('stroke-width', '2');
+                    badge.appendChild(bg);
+
+                    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    icon.setAttribute('text-anchor', 'middle');
+                    icon.setAttribute('dy', '4');
+                    icon.setAttribute('font-size', '13');
+                    icon.textContent = team.icon;
+                    badge.appendChild(icon);
+
+                    svg.appendChild(badge);
+                });
+            });
+        }
+
+        function drawTrackSegment(svg, s1, s2, routeKey, dashed = false) {
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', s1.x);
+            line.setAttribute('y1', s1.y);
+            line.setAttribute('x2', s2.x);
+            line.setAttribute('y2', s2.y);
+            line.setAttribute('stroke', ROUTES[routeKey].color);
+            line.setAttribute('stroke-width', dashed ? '3.5' : '5');
+            line.setAttribute('stroke-opacity', '0.55');
+            if (dashed) line.setAttribute('stroke-dasharray', '8 6');
+            svg.appendChild(line);
+
+            // Crossties effect
+            const ties = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            ties.setAttribute('x1', s1.x);
+            ties.setAttribute('y1', s1.y);
+            ties.setAttribute('x2', s2.x);
+            ties.setAttribute('y2', s2.y);
+            ties.setAttribute('stroke', '#0f172a');
+            ties.setAttribute('stroke-width', '2');
+            ties.setAttribute('stroke-dasharray', '3 9');
+            svg.appendChild(ties);
+        }
+
+        function showStationTooltip(st) {
+            const tip = document.getElementById('station-tooltip');
+            const r = ROUTES[st.route];
+            if (st.type === 'station') {
+                const ownerText = st.owner !== null
+                    ? `<span style="color:${teams[st.owner].color}; font-weight:700;">${teams[st.owner].icon} ${teams[st.owner].name}</span>`
+                    : `<span style="color:#10b981;">Tak Bertuan (Tersedia)</span>`;
+                tip.innerHTML = `
+                    <div style="font-weight:800; color:${r.color}; font-size:0.95rem;">🚉 ${st.name}</div>
+                    <div>Jalur: <b>${r.name}</b> (Suku ke-<b>${st.n}</b>)</div>
+                    <div>Parameter: <b>a = ${r.a}</b>, <b>b = ${r.b}</b></div>
+                    <div>Tarif $U_${st.n}$: <b>${st.price} Koin</b> | Pemilik: ${ownerText}</div>
+                `;
+            } else {
+                tip.innerHTML = `
+                    <div style="font-weight:800; color:#c084fc; font-size:0.95rem;">✨ ${st.name}</div>
+                    <div>Petak khusus ekspedisi. Berhenti di sini memicu event atau transaksi strategis!</div>
+                `;
+            }
+        }
+
+        /* ==================== MOVEMENT & DICE LOGIC ==================== */
+        // Graph adjacency for smooth path movement across the 26 stations
+        function getNextStation(currentId) {
+            if (currentId === 2 && Math.random() < 0.45) return 22; // Junction to inner express
+            if (currentId === 22) return 23;
+            if (currentId === 23) return 8;
+            if (currentId === 20 && Math.random() < 0.45) return 25; // Junction to south inner express
+            if (currentId === 25) return 24;
+            if (currentId === 24) return 13;
+            return (currentId + 1) % 22;
+        }
+
+        function rollDice() {
+            if (isRolling) return;
+            isRolling = true;
+            document.getElementById('btn-roll').disabled = true;
+            const diceEl = document.getElementById('dice-display');
+            diceEl.classList.add('dice-rolling');
+            sfx.dice();
+
+            let ticks = 0;
+            const rollAnim = setInterval(() => {
+                diceEl.innerText = Math.floor(Math.random() * 6) + 1;
+                ticks++;
+                if (ticks >= 10) {
+                    clearInterval(rollAnim);
+                    diceEl.classList.remove('dice-rolling');
+                    const steps = Math.floor(Math.random() * 6) + 1;
+                    diceEl.innerText = steps;
+                    moveActiveTeam(steps);
+                }
+            }, 65);
+        }
+
+        function moveActiveTeam(steps) {
+            const team = teams[currentTeamIdx];
+            let moved = 0;
+            const moveTimer = setInterval(() => {
+                const prevPos = team.pos;
+                team.pos = getNextStation(team.pos);
+                sfx.step();
+
+                // Pass START hub bonus
+                if (team.pos === 0 && prevPos !== 0) {
+                    team.coins += 200;
+                    sfx.coin();
+                    addLog(`💰 <b>${team.name}</b> melintasi Stasiun Pusat Merdeka (+200 Koin subsidi)!`);
+                }
+
+                drawMap();
+                updateUI();
+                moved++;
+
+                if (moved >= steps) {
+                    clearInterval(moveTimer);
+                    setTimeout(() => handleLanding(team, STATIONS[team.pos]), 300);
+                }
+            }, 260);
+        }
+
+        /* ==================== DYNAMIC ARITHMETIC PROBLEM GENERATOR ==================== */
+        function generateMathProblem(contextMode, station) {
+            const r = station && station.route !== 'khusus' ? ROUTES[station.route] : ROUTES.emas;
+            const a = r.a;
+            const b = r.b;
+
+            // Mode 1: Calculate U_n of target station (Buying unowned station)
+            if (contextMode === 'buy') {
+                const n = station.n;
+                const ans = a + (n - 1) * b;
+                return {
+                    prompt: `Stasiun <b>${station.name}</b> adalah stasiun ke-<b>${n}</b> pada <b>${r.name}</b> dengan tarif awal <b>a = ${a}</b> dan kenaikan tetap <b>b = ${b}</b>.<br><br>Hitung harga resmi stasiun ini (<b>U<sub>${n}</sub></b>) untuk membelinya!`,
+                    answer: ans,
+                    explanation: `
+                        <b>Langkah Penyelesaian:</b><br>
+                        1. Diketahui suku pertama $a = ${a}$, beda $b = ${b}$, dan posisi $n = ${n}$.<br>
+                        2. Gunakan rumus suku ke-$n$: $U_n = a + (n - 1)b$<br>
+                        3. $U_{${n}} = ${a} + (${n} - 1) \\times ${b} = ${a} + ${n - 1} \\times ${b} = ${a} + ${(n - 1) * b} = \\mathbf{${ans}}$ Koin.
+                    `
+                };
+            }
+
+            // Mode 2: Calculate rent U_n (with monopoly multiplier if applicable) to get 30% discount
+            if (contextMode === 'rent') {
+                const n = station.n;
+                const owner = teams[station.owner];
+                const ownedOnRoute = STATIONS.filter(s => s.route === station.route && s.owner === owner.id).length;
+                const isMonopoly = ownedOnRoute >= 3;
+                const baseUn = a + (n - 1) * b;
+                const fullRent = isMonopoly ? Math.round(baseUn * 1.5) : baseUn;
+
+                return {
+                    prompt: `Kamu berhenti di <b>${station.name}</b> milik <b>${owner.name}</b> (${r.name}, suku ke-<b>${n}</b>, a = ${a}, b = ${b}). ${isMonopoly ? '<span style="color:#fbbf24;">(Status Monopoli ≥ 3 stasiun: tarif naik 1,5×!)</span>' : ''}<br><br>Hitung total tarif sewa penuh (<b>${isMonopoly ? '1,5 × U' + n : 'U' + n}</b>)! Jika benar, kamu mendapat <b>diskon tiket 30%</b>!`,
+                    answer: fullRent,
+                    fullRent: fullRent,
+                    explanation: `
+                        <b>Langkah Penyelesaian:</b><br>
+                        1. Hitung tarif dasar $U_{${n}} = ${a} + (${n} - 1)(${b}) = ${baseUn}$ Koin.<br>
+                        ${isMonopoly ? `2. Karena ${owner.name} menguasai ${ownedOnRoute} stasiun di ${r.name}, tarif dikali $1,5$: $${baseUn} \\times 1,5 = \\mathbf{${fullRent}}$ Koin.` : `2. Jadi tarif sewa penuh adalah <b>${fullRent} Koin</b>.`}
+                    `
+                };
+            }
+
+            // Mode 3: Varied Arithmetic Sequence & Series Problems (Event / Maintenance / Bonus)
+            const types = ['find_Sn', 'find_b', 'find_a', 'interpolation', 'word_problem'];
+            const pick = types[Math.floor(Math.random() * types.length)];
+
+            if (pick === 'find_Sn') {
+                const n = Math.floor(Math.random() * 4) + 4; // 4 to 7
+                const aRand = (Math.floor(Math.random() * 5) + 5) * 10; // 50..90
+                const bRand = (Math.floor(Math.random() * 4) + 2) * 10; // 20..50
+                const sn = (n / 2) * (2 * aRand + (n - 1) * bRand);
+                return {
+                    prompt: `Sebuah rangkaian kereta wisata melewati <b>${n} stasiun berurutan</b>. Tarif stasiun pertama adalah <b>${aRand} Koin</b> dan selalu bertambah <b>${bRand} Koin</b> di setiap stasiun berikutnya.<br><br>Berapa <b>total akumulasi tarif seluruh ${n} stasiun (S<sub>${n}</sub>)</b> tersebut?`,
+                    answer: sn,
+                    explanation: `
+                        <b>Langkah Penyelesaian:</b><br>
+                        1. Diketahui $n = ${n}$, $a = ${aRand}$, dan $b = ${bRand}$.<br>
+                        2. Rumus jumlah deret aritmetika: $S_n = \\frac{n}{2}(2a + (n - 1)b)$<br>
+                        3. $S_{${n}} = \\frac{${n}}{2}(2(${aRand}) + (${n} - 1)(${bRand})) = ${n / 2}(${2 * aRand} + ${(n - 1) * bRand}) = ${n / 2} \\times ${2 * aRand + (n - 1) * bRand} = \\mathbf{${sn}}$ Koin.
+                    `
+                };
+            } else if (pick === 'find_b') {
+                const aRand = (Math.floor(Math.random() * 6) + 8) * 10; // 80..130
+                const bRand = (Math.floor(Math.random() * 5) + 2) * 15; // 30..90
+                const n = Math.floor(Math.random() * 4) + 4; // 4..7
+                const un = aRand + (n - 1) * bRand;
+                return {
+                    prompt: `Pada papan informasi tarif Jalur Ekspres, tercatat tarif stasiun ke-1 adalah <b>${aRand} Koin</b> dan tarif stasiun ke-${n} adalah <b>${un} Koin</b>.<br><br>Berapakah <b>selisih kenaikan tarif tetap antar-stasiun (nilai b)</b>?`,
+                    answer: bRand,
+                    explanation: `
+                        <b>Langkah Penyelesaian:</b><br>
+                        1. Diketahui $U_1 = a = ${aRand}$ dan $U_{${n}} = ${un}$.<br>
+                        2. $U_{${n}} = a + (${n} - 1)b \\Rightarrow ${un} = ${aRand} + ${n - 1}b$<br>
+                        3. ${n - 1}b = ${un} - ${aRand} = ${un - aRand}<br>
+                        4. $b = \\frac{${un - aRand}}{${n - 1}} = \\mathbf{${bRand}}$ Koin.
+                    `
+                };
+            } else if (pick === 'find_a') {
+                const aRand = (Math.floor(Math.random() * 7) + 6) * 10; // 60..120
+                const bRand = (Math.floor(Math.random() * 4) + 2) * 10; // 20..50
+                const n = 5;
+                const u5 = aRand + 4 * bRand;
+                return {
+                    prompt: `Kenaikan tarif antar-stasiun di Jalur Selatan adalah <b>b = ${bRand} Koin</b>. Jika tarif pada stasiun ke-5 tercatat sebesar <b>${u5} Koin</b>, berapakah <b>tarif dasar stasiun pertama (nilai a)</b>?`,
+                    answer: aRand,
+                    explanation: `
+                        <b>Langkah Penyelesaian:</b><br>
+                        1. Diketahui $U_5 = ${u5}$ dan $b = ${bRand}$.<br>
+                        2. $U_5 = a + 4b \\Rightarrow ${u5} = a + 4(${bRand})$<br>
+                        3. ${u5} = a + ${4 * bRand} \\Rightarrow a = ${u5} - ${4 * bRand} = \\mathbf{${aRand}}$ Koin.
+                    `
+                };
+            } else if (pick === 'interpolation') {
+                const aRand = 100;
+                const bRand = (Math.floor(Math.random() * 4) + 2) * 15; // 30..75
+                const u4 = aRand + 3 * bRand;
+                return {
+                    prompt: `Di antara Stasiun A (tarif <b>100 Koin</b>) dan Stasiun B (tarif <b>${u4} Koin</b>) akan disisipkan <b>2 stasiun baru</b> sehingga tarif keempat stasiun membentuk barisan aritmetika.<br><br>Berapakah <b>beda (b)</b> barisan tarif baru tersebut?`,
+                    answer: bRand,
+                    explanation: `
+                        <b>Langkah Penyelesaian:</b><br>
+                        1. Sisipan $k = 2$ suku di antara $a = 100$ dan $U_{akhir} = ${u4}$.<br>
+                        2. Gunakan rumus sisipan: $b = \\frac{U_{akhir} - a}{k + 1}$<br>
+                        3. $b = \\frac{${u4} - 100}{2 + 1} = \\frac{${u4 - 100}}{3} = \\mathbf{${bRand}}$ Koin.
+                    `
+                };
+            } else {
+                // Word problem: ticket sales / passenger growth
+                const aRand = 40;
+                const bRand = 15;
+                const n = 6;
+                const s6 = (n / 2) * (2 * aRand + (n - 1) * bRand);
+                return {
+                    prompt: `Sebuah lokomotif baru mengangkut <b>40 penumpang</b> pada perjalanan ke-1. Karena promosi berhasil, jumlah penumpang selalu bertambah <b>15 orang</b> di setiap perjalanan berikutnya.<br><br>Berapa <b>total seluruh penumpang</b> yang terangkut selama <b>6 perjalanan pertama</b>?`,
+                    answer: s6,
+                    explanation: `
+                        <b>Langkah Penyelesaian:</b><br>
+                        1. Pola jumlah penumpang membentuk deret aritmetika dengan $a = 40$, $b = 15$, dan $n = 6$.<br>
+                        2. $S_6 = \\frac{6}{2}(2(40) + (6 - 1)(15))$<br>
+                        3. $S_6 = 3 \\times (80 + 75) = 3 \\times 155 = \\mathbf{${s6}}$ penumpang.
+                    `
+                };
+            }
+        }
+
+        /* ==================== LANDING & MODAL INTERACTION ==================== */
+        function handleLanding(team, station) {
+            const modal = document.getElementById('action-modal');
+            const tag = document.getElementById('modal-tag');
+            const title = document.getElementById('modal-title');
+            const desc = document.getElementById('modal-desc');
+            const challengeBox = document.getElementById('challenge-container');
+            const auctionBox = document.getElementById('auction-container');
+            const feedbackBox = document.getElementById('feedback-box');
+            const btnNext = document.getElementById('btn-next-turn');
+            const btnSkip = document.getElementById('btn-skip-action');
+
+            // Reset modal state
+            feedbackBox.style.display = 'none';
+            feedbackBox.className = 'feedback-box';
+            btnNext.style.display = 'none';
+            challengeBox.style.display = 'block';
+            auctionBox.style.display = 'none';
+            btnSkip.style.display = 'inline-block';
+            document.getElementById('user-answer').value = '';
+            document.getElementById('user-answer').disabled = false;
+
+            if (station.type === 'station') {
+                const r = ROUTES[station.route];
+                if (station.owner === null) {
+                    // UNOWNED STATION -> BUY OPPORTUNITY
+                    tag.innerText = `INVESTASI STASIUN • ${r.name.toUpperCase()}`;
+                    tag.style.color = r.color;
+                    title.innerText = `🚉 ${station.name} (Suku ke-${station.n})`;
+                    desc.innerHTML = `
+                        Stasiun ini belum dimiliki siapa pun! Harga resmi adalah <b>${station.price} Koin</b>.<br>
+                        Saldo <b>${team.name}</b> saat ini: <b>${team.coins.toLocaleString('id-ID')} Koin</b>.
+                    `;
+
+                    if (team.coins < station.price) {
+                        challengeBox.style.display = 'none';
+                        feedbackBox.style.display = 'block';
+                        feedbackBox.classList.add('wrong');
+                        feedbackBox.innerHTML = `⚠️ Saldo tidak mencukupi untuk membeli stasiun ini (butuh ${station.price} Koin).`;
+                        btnNext.style.display = 'block';
+                    } else {
+                        const prob = generateMathProblem('buy', station);
+                        activeChallenge = { mode: 'buy', station, team, prob };
+                        document.getElementById('question-text').innerHTML = prob.prompt;
+                    }
+                } else if (station.owner === team.id) {
+                    // OWN STATION -> BONUS DIVIDEND
+                    tag.innerText = 'STASIUN MILIK SENDIRI';
+                    title.innerText = `🏠 ${station.name}`;
+                    const dividend = Math.round(station.price * 0.25);
+                    team.coins += dividend;
+                    sfx.coin();
+                    desc.innerHTML = `Selamat datang kembali di stasiun milik timmu! Kamu menerima dividen operasional sebesar <b>+${dividend} Koin</b> (25% dari nilai $U_${station.n}$).`;
+                    challengeBox.style.display = 'none';
+                    btnNext.style.display = 'block';
+                    addLog(`🏠 <b>${team.name}</b> singgah di ${station.name} dan meraih dividen +${dividend} Koin.`);
+                } else {
+                    // OPPONENT STATION -> PAY RENT (Math check for 30% discount)
+                    const owner = teams[station.owner];
+                    tag.innerText = 'TARIF LINTAS STASIUN LAWAN';
+                    title.innerText = `🛑 ${station.name} (Milik ${owner.name})`;
+                    desc.innerHTML = `
+                        Kamu berhenti di wilayah kekuasaan <b>${owner.icon} ${owner.name}</b>.<br>
+                        Selesaikan perhitungan tarif sewa dengan benar untuk mendapatkan <b>diskon tiket 30%</b>!
+                    `;
+                    btnSkip.style.display = 'none'; // Must pay rent
+                    const prob = generateMathProblem('rent', station);
+                    activeChallenge = { mode: 'rent', station, team, owner, prob };
+                    document.getElementById('question-text').innerHTML = prob.prompt;
+                }
+            } else if (station.type === 'hub' || station.type === 'bonus') {
+                tag.innerText = 'SUBSIDI & BONUS MODAL';
+                title.innerText = `💰 ${station.name}`;
+                desc.innerHTML = `Kementerian Perhubungan menawarkan dana hibah <b>+250 Koin</b> jika timmu berhasil menyelesaikan analisis deret aritmetika berikut!`;
+                btnSkip.style.display = 'none';
+                const prob = generateMathProblem('event', station);
+                activeChallenge = { mode: 'bonus', station, team, prob };
+                document.getElementById('question-text').innerHTML = prob.prompt;
+            } else if (station.type === 'event') {
+                tag.innerText = 'PERAWATAN REL DARURAT';
+                title.innerText = `⚠️ ${station.name}`;
+                desc.innerHTML = `Jalur mengalami gangguan teknis! Jawab tantangan matematika berikut agar terbebas dari denda perbaikan rel sebesar <b>200 Koin</b>.`;
+                btnSkip.style.display = 'none';
+                const prob = generateMathProblem('event', station);
+                activeChallenge = { mode: 'maintenance', station, team, prob };
+                document.getElementById('question-text').innerHTML = prob.prompt;
+            } else if (station.type === 'auction') {
+                tag.innerText = 'BALAI LELANG EKSPRES';
+                title.innerText = `🔨 ${station.name}`;
+                challengeBox.style.display = 'none';
+
+                // Find unowned stations
+                const unowned = STATIONS.filter(s => s.type === 'station' && s.owner === null);
+                if (unowned.length === 0) {
+                    desc.innerHTML = `Seluruh stasiun di peta sudah memiliki pemilik! Lelang ditiadakan dan <b>${team.name}</b> mendapat bonus <b>+150 Koin</b>.`;
+                    team.coins += 150;
+                    sfx.coin();
+                    btnNext.style.display = 'block';
+                } else {
+                    const targetSt = unowned[Math.floor(Math.random() * unowned.length)];
+                    const r = ROUTES[targetSt.route];
+                    desc.innerHTML = `
+                        Stasiun strategis dilelang secara terbuka untuk semua tim:<br>
+                        <b>🚉 ${targetSt.name}</b> (${r.name}, Suku ke-${targetSt.n}, Nilai Normal: <b>${targetSt.price} Koin</b>).
+                    `;
+                    auctionBox.style.display = 'block';
+                    const sel = document.getElementById('auction-winner-select');
+                    sel.innerHTML = teams.map(t => `<option value="${t.id}">${t.icon} ${t.name} (${t.coins} Koin)</option>`).join('');
+                    activeChallenge = { mode: 'auction', targetSt };
+                }
+            }
+
+            modal.classList.add('active');
+            setTimeout(() => {
+                const inp = document.getElementById('user-answer');
+                if (inp && challengeBox.style.display !== 'none') inp.focus();
+            }, 150);
+        }
+
+        function submitAnswer() {
+            const rawVal = document.getElementById('user-answer').value;
+            if (rawVal === '') return;
+            const userAns = Number(rawVal);
+            const { mode, station, team, owner, prob } = activeChallenge;
+            const isCorrect = Math.abs(userAns - prob.answer) < 0.01;
+
+            team.totalAns++;
+            if (isCorrect) team.correctAns++;
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const btnNext = document.getElementById('btn-next-turn');
+            document.getElementById('user-answer').disabled = true;
+            document.querySelector('.btn-submit').disabled = true;
+            document.getElementById('btn-skip-action').style.display = 'none';
+
+            feedbackBox.style.display = 'block';
+
+            if (mode === 'buy') {
+                if (isCorrect) {
+                    sfx.coin();
+                    team.coins -= station.price;
+                    station.owner = team.id;
+                    feedbackBox.classList.add('correct');
+                    feedbackBox.innerHTML = `
+                        ✅ <b>TEPAT SEKALI!</b> Hak kepemilikan <b>${station.name}</b> resmi menjadi milik <b>${team.name}</b> seharga <b>${station.price} Koin</b>!
+                    `;
+                    addLog(`🚉 <b>${team.name}</b> membeli <b>${station.name}</b> ($U_${station.n} = ${station.price}$ Koin).`);
+                } else {
+                    sfx.error();
+                    feedbackBox.classList.add('wrong');
+                    feedbackBox.innerHTML = `
+                        ❌ <b>JAWABAN BELUM TEPAT</b> (Jawabanmu: ${userAns}). Transaksi pembelian dibatalkan!
+                        <div class="step-by-step">${prob.explanation}</div>
+                    `;
+                    addLog(`❌ <b>${team.name}</b> gagal membeli ${station.name} karena salah menghitung $U_${station.n}$.`);
+                }
+            } else if (mode === 'rent') {
+                const fullRent = prob.fullRent;
+                if (isCorrect) {
+                    sfx.coin();
+                    const discounted = Math.round(fullRent * 0.7);
+                    const actualPay = Math.min(team.coins, discounted);
+                    team.coins -= actualPay;
+                    owner.coins += actualPay;
+                    feedbackBox.classList.add('correct');
+                    feedbackBox.innerHTML = `
+                        ✅ <b>PERHITUNGAN AKURAT!</b> Kamu mendapat <b>diskon tiket 30%</b>! Hanya membayar <b>${actualPay} Koin</b> (dari tarif penuh ${fullRent} Koin) kepada <b>${owner.name}</b>.
+                    `;
+                    addLog(`🎫 <b>${team.name}</b> membayar sewa diskon ${actualPay} Koin ke <b>${owner.name}</b> di ${station.name}.`);
+                } else {
+                    sfx.error();
+                    const actualPay = Math.min(team.coins, fullRent);
+                    team.coins -= actualPay;
+                    owner.coins += actualPay;
+                    feedbackBox.classList.add('wrong');
+                    feedbackBox.innerHTML = `
+                        ❌ <b>KURANG TEPAT</b> (Jawabanmu: ${userAns}). Kamu wajib membayar tarif penuh sebesar <b>${actualPay} Koin</b> kepada <b>${owner.name}</b>!
+                        <div class="step-by-step">${prob.explanation}</div>
+                    `;
+                    addLog(`💸 <b>${team.name}</b> membayar sewa penuh ${actualPay} Koin ke <b>${owner.name}</b> di ${station.name}.`);
+                }
+            } else if (mode === 'bonus') {
+                if (isCorrect) {
+                    sfx.coin();
+                    team.coins += 250;
+                    feedbackBox.classList.add('correct');
+                    feedbackBox.innerHTML = `✅ <b>LUAR BIASA!</b> Dana subsidi <b>+250 Koin</b> langsung masuk ke kas <b>${team.name}</b>!`;
+                    addLog(`💰 <b>${team.name}</b> meraih subsidi +250 Koin di ${station.name}.`);
+                } else {
+                    sfx.error();
+                    feedbackBox.classList.add('wrong');
+                    feedbackBox.innerHTML = `
+                        ❌ <b>BELUM TEPAT</b> (Jawabanmu: ${userAns}). Subsidi gagal diklaim.
+                        <div class="step-by-step">${prob.explanation}</div>
+                    `;
+                    addLog(`⚠️ <b>${team.name}</b> melewatkan subsidi di ${station.name}.`);
+                }
+            } else if (mode === 'maintenance') {
+                if (isCorrect) {
+                    sfx.coin();
+                    feedbackBox.classList.add('correct');
+                    feedbackBox.innerHTML = `✅ <b>SOLUSI TEPAT!</b> Perawatan rel berhasil diselesaikan tanpa denda biaya!`;
+                    addLog(`🛠️ <b>${team.name}</b> lolos dari denda perawatan rel.`);
+                } else {
+                    sfx.error();
+                    const fine = Math.min(team.coins, 200);
+                    team.coins -= fine;
+                    feedbackBox.classList.add('wrong');
+                    feedbackBox.innerHTML = `
+                        ❌ <b>BELUM TEPAT</b> (Jawabanmu: ${userAns}). Tim dikenakan denda perbaikan rel sebesar <b>-${fine} Koin</b>.
+                        <div class="step-by-step">${prob.explanation}</div>
+                    `;
+                    addLog(`⚠️ <b>${team.name}</b> terkena denda perawatan rel -${fine} Koin.`);
+                }
+            }
+
+            drawMap();
+            updateUI();
+            btnNext.style.display = 'block';
+        }
+
+        function skipAction() {
+            const { station, team } = activeChallenge;
+            addLog(`⏭️ <b>${team.name}</b> memilih melewati pembelian ${station.name}.`);
+            finishTurn();
+        }
+
+        function finalizeAuction() {
+            const winnerId = parseInt(document.getElementById('auction-winner-select').value);
+            const bid = parseInt(document.getElementById('auction-bid-input').value);
+            const winner = teams[winnerId];
+            const st = activeChallenge.targetSt;
+
+            if (isNaN(bid) || bid < 100) {
+                alert('Nominal lelang minimal 100 Koin!');
+                return;
+            }
+            if (winner.coins < bid) {
+                alert(`Saldo ${winner.name} (${winner.coins} Koin) tidak cukup untuk menawar ${bid} Koin!`);
+                return;
+            }
+
+            sfx.coin();
+            winner.coins -= bid;
+            st.owner = winner.id;
+            document.getElementById('auction-container').style.display = 'none';
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.style.display = 'block';
+            feedbackBox.classList.add('correct');
+            feedbackBox.innerHTML = `🔨 <b>TERJUAL!</b> <b>${st.name}</b> resmi dimenangkan oleh <b>${winner.icon} ${winner.name}</b> dengan harga lelang <b>${bid} Koin</b>!`;
+            addLog(`🔨 <b>${winner.name}</b> memenangkan lelang <b>${st.name}</b> (${bid} Koin).`);
+
+            drawMap();
+            updateUI();
+            document.getElementById('btn-next-turn').style.display = 'block';
+        }
+
+        function finishTurn() {
+            document.getElementById('action-modal').classList.remove('active');
+            document.querySelector('.btn-submit').disabled = false;
+            currentTeamIdx = (currentTeamIdx + 1) % teams.length;
+            if (currentTeamIdx === 0) turnNumber++;
+            isRolling = false;
+            document.getElementById('btn-roll').disabled = false;
+            updateUI();
+        }
+
+        /* ==================== UI & LEADERBOARD UPDATES ==================== */
+        function getTeamNetWorth(team) {
+            const assetVal = STATIONS
+                .filter(s => s.owner === team.id)
+                .reduce((acc, s) => acc + s.price, 0);
+            return {
+                cash: team.coins,
+                assets: assetVal,
+                total: team.coins + assetVal,
+                count: STATIONS.filter(s => s.owner === team.id).length
+            };
+        }
+
+        function updateUI() {
+            const active = teams[currentTeamIdx];
+            const banner = document.getElementById('active-team-banner');
+            banner.style.borderLeftColor = active.color;
+            document.getElementById('active-team-name').innerHTML = `${active.icon} ${active.name}`;
+            document.getElementById('active-team-pos').innerText = `Posisi: ${STATIONS[active.pos].name}`;
+            document.getElementById('active-team-coins').innerText = `${active.coins.toLocaleString('id-ID')} Koin`;
+            document.getElementById('active-team-turn-count').innerText = `Putaran #${turnNumber}`;
+
+            // Sort leaderboard by total net worth
+            const ranked = teams.map(t => ({ ...t, worth: getTeamNetWorth(t) }))
+                                .sort((a, b) => b.worth.total - a.worth.total);
+
+            const lbList = document.getElementById('leaderboard-list');
+            lbList.innerHTML = ranked.map((t, idx) => `
+                <div class="team-row ${t.id === active.id ? 'current-turn' : ''}">
+                    <div class="team-row-left">
+                        <span class="team-rank">#${idx + 1}</span>
+                        <span style="font-size:1.15rem;">${t.icon}</span>
+                        <div>
+                            <div style="font-weight:700; color:${t.color};">${t.name}</div>
+                            <div class="asset-sub">🚉 ${t.worth.count} Stasiun • Tunai: ${t.worth.cash.toLocaleString('id-ID')}</div>
+                        </div>
+                    </div>
+                    <div class="team-row-right">
+                        <div class="coin-val">${t.worth.total.toLocaleString('id-ID')}</div>
+                        <div class="asset-sub">Total Koin</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addLog(htmlMsg) {
+            const logBox = document.getElementById('activity-log');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const now = new Date();
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            entry.innerHTML = `<span style="color:#64748b;">[${ts}]</span> ${htmlMsg}`;
+            logBox.prepend(entry);
+        }
+
+        /* ==================== GUIDE & TOURNAMENT END ==================== */
+        function openFormulaGuide() {
+            document.getElementById('guide-modal').classList.add('active');
+        }
+        function closeGuide() {
+            document.getElementById('guide-modal').classList.remove('active');
+        }
+
+        function endTournamentManual() {
+            if (!confirm('Akhiri sesi turnamen sekarang dan tampilkan podium pemenang?')) return;
+            clearInterval(timerInterval);
+            sfx.fanfare();
+
+            const ranked = teams.map(t => ({ ...t, worth: getTeamNetWorth(t) }))
+                                .sort((a, b) => b.worth.total - a.worth.total);
+
+            const podium = document.getElementById('podium-grid');
+            const medals = ['🥇 JUARA 1', '🥈 JUARA 2', '🥉 JUARA 3'];
+            podium.innerHTML = ranked.slice(0, 3).map((t, idx) => `
+                <div class="podium-card podium-${idx + 1}">
+                    <div style="font-size: 0.8rem; font-weight: 800; color: var(--accent-gold); margin-bottom: 0.3rem;">${medals[idx]}</div>
+                    <div style="font-size: 2rem;">${t.icon}</div>
+                    <div style="font-weight: 800; color: ${t.color}; margin: 0.3rem 0;">${t.name}</div>
+                    <div style="font-size: 1.1rem; font-weight: 900; color: white;">${t.worth.total.toLocaleString('id-ID')} Koin</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">${t.worth.count} Stasiun</div>
+                </div>
+            `).join('');
+
+            const tableBox = document.getElementById('final-standings-table');
+            tableBox.innerHTML = `
+                <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+                    <thead>
+                        <tr style="border-bottom:1px solid var(--border-color); color:var(--text-muted); text-align:left;">
+                            <th style="padding:6px;">Rank</th>
+                            <th style="padding:6px;">Tim</th>
+                            <th style="padding:6px;">Tunai</th>
+                            <th style="padding:6px;">Nilai Aset</th>
+                            <th style="padding:6px;">Total Kekayaan</th>
+                            <th style="padding:6px;">Akurasi Soal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${ranked.map((t, i) => {
+                            const acc = t.totalAns > 0 ? Math.round((t.correctAns / t.totalAns) * 100) + '%' : '-';
+                            return `
+                                <tr style="border-bottom:1px dashed rgba(71,85,105,0.4);">
+                                    <td style="padding:6px; font-weight:800;">#${i+1}</td>
+                                    <td style="padding:6px; color:${t.color}; font-weight:700;">${t.icon} ${t.name}</td>
+                                    <td style="padding:6px;">${t.worth.cash.toLocaleString('id-ID')}</td>
+                                    <td style="padding:6px;">${t.worth.assets.toLocaleString('id-ID')} (${t.worth.count})</td>
+                                    <td style="padding:6px; font-weight:800; color:var(--accent-gold);">${t.worth.total.toLocaleString('id-ID')}</td>
+                                    <td style="padding:6px;">${t.correctAns}/${t.totalAns} (${acc})</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('end-modal').classList.add('active');
+        }
+    </script>
+</body>
+</html>
